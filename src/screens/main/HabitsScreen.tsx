@@ -11,6 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { CompositeNavigationProp } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { Ionicons } from '@expo/vector-icons';
 import { format } from 'date-fns';
 import { useTheme } from '../../contexts/ThemeContext';
 import { Card, CategoryBadge, Button } from '../../components/common';
@@ -26,6 +27,20 @@ type HabitsScreenNavigationProp = CompositeNavigationProp<
 
 type HabitsScreenProps = {
   navigation: HabitsScreenNavigationProp;
+};
+
+// Map category to icon
+const getCategoryIcon = (category: HabitCategory): keyof typeof Ionicons.glyphMap => {
+  const iconMap: Record<HabitCategory, keyof typeof Ionicons.glyphMap> = {
+    health: 'heart-outline',
+    fitness: 'fitness-outline',
+    productivity: 'rocket-outline',
+    wellness: 'leaf-outline',
+    learning: 'book-outline',
+    mindfulness: 'flower-outline',
+    lifestyle: 'star-outline',
+  };
+  return iconMap[category] || 'ellipse-outline';
 };
 
 export const HabitsScreen: React.FC<HabitsScreenProps> = ({ navigation }) => {
@@ -103,7 +118,7 @@ export const HabitsScreen: React.FC<HabitsScreenProps> = ({ navigation }) => {
           ]}
           disabled={isTrialExpired}
         >
-          <Text style={styles.addButtonText}>+</Text>
+          <Ionicons name="add" size={24} color="#FFFFFF" />
         </TouchableOpacity>
       </View>
 
@@ -141,7 +156,9 @@ export const HabitsScreen: React.FC<HabitsScreenProps> = ({ navigation }) => {
       >
         {activeHabits.length === 0 ? (
           <View style={styles.emptyState}>
-            <Text style={styles.emptyIcon}>🌱</Text>
+            <View style={[styles.emptyIconContainer, { backgroundColor: theme.colors.primary + '15' }]}>
+              <Ionicons name="leaf-outline" size={48} color={theme.colors.primary} />
+            </View>
             <Text style={[styles.emptyTitle, { color: theme.colors.text }]}>
               No habits yet
             </Text>
@@ -151,18 +168,21 @@ export const HabitsScreen: React.FC<HabitsScreenProps> = ({ navigation }) => {
             <Button
               title="Add Your First Habit"
               onPress={() => navigation.navigate('AddHabit')}
-              style={{ marginTop: Spacing.lg }}
+              style={{ marginTop: Spacing.xl }}
               disabled={isTrialExpired}
             />
           </View>
         ) : (
           Object.entries(habitsByCategory).map(([category, categoryHabits]) => {
             const categoryInfo = getCategoryInfo(category as HabitCategory);
+            const categoryIcon = getCategoryIcon(category as HabitCategory);
             
             return (
               <View key={category} style={styles.categorySection}>
                 <View style={styles.categoryHeader}>
-                  <Text style={styles.categoryIcon}>{categoryInfo.icon}</Text>
+                  <View style={[styles.categoryIconContainer, { backgroundColor: categoryInfo.color + '20' }]}>
+                    <Ionicons name={categoryIcon} size={18} color={categoryInfo.color} />
+                  </View>
                   <Text style={[styles.categoryName, { color: theme.colors.text }]}>
                     {categoryInfo.name}
                   </Text>
@@ -218,7 +238,7 @@ export const HabitsScreen: React.FC<HabitsScreenProps> = ({ navigation }) => {
                               ]}
                             >
                               {isCompleted && (
-                                <Text style={styles.checkmark}>✓</Text>
+                                <Ionicons name="checkmark" size={16} color="#FFFFFF" />
                               )}
                             </View>
                           </TouchableOpacity>
@@ -255,9 +275,7 @@ export const HabitsScreen: React.FC<HabitsScreenProps> = ({ navigation }) => {
                             style={styles.editButton}
                             disabled={isTrialExpired}
                           >
-                            <Text style={{ color: theme.colors.textSecondary }}>
-                              ✏️
-                            </Text>
+                            <Ionicons name="chevron-forward" size={20} color={theme.colors.textSecondary} />
                           </TouchableOpacity>
                         </View>
                       </Card>
@@ -290,16 +308,16 @@ const styles = StyleSheet.create({
     fontWeight: Typography.fontWeights.bold,
   },
   addButton: {
-    width: 40,
-    height: 40,
-    borderRadius: BorderRadius.full,
+    width: 44,
+    height: 44,
+    borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  addButtonText: {
-    color: '#FFFFFF',
-    fontSize: 24,
-    fontWeight: Typography.fontWeights.medium,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 4,
   },
   progressContainer: {
     paddingHorizontal: Spacing.lg,
@@ -339,8 +357,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: Spacing.md,
   },
-  categoryIcon: {
-    fontSize: 20,
+  categoryIconContainer: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
     marginRight: Spacing.sm,
   },
   categoryName: {
@@ -367,16 +389,11 @@ const styles = StyleSheet.create({
   checkbox: {
     width: 26,
     height: 26,
-    borderRadius: BorderRadius.sm,
+    borderRadius: 8,
     borderWidth: 2,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: Spacing.md,
-  },
-  checkmark: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: Typography.fontWeights.bold,
   },
   habitInfo: {
     flex: 1,
@@ -400,9 +417,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: Spacing['4xl'],
   },
-  emptyIcon: {
-    fontSize: 64,
-    marginBottom: Spacing.lg,
+  emptyIconContainer: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: Spacing.xl,
   },
   emptyTitle: {
     fontSize: Typography.fontSizes.xl,
@@ -415,4 +436,3 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.xl,
   },
 });
-

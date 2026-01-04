@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { CompositeNavigationProp } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../contexts/ThemeContext';
 import { Card, Avatar, Button } from '../../components/common';
 import { useAuthStore } from '../../store';
@@ -29,7 +30,7 @@ type ProfileScreenProps = {
 };
 
 interface MenuItem {
-  icon: string;
+  icon: keyof typeof Ionicons.glyphMap;
   title: string;
   subtitle?: string;
   onPress: () => void;
@@ -73,7 +74,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
       title: 'Profile',
       items: [
         {
-          icon: '👤',
+          icon: 'person-outline',
           title: 'Edit Profile',
           subtitle: 'Avatar, name, email',
           onPress: () => navigation.navigate('EditProfile'),
@@ -85,14 +86,14 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
       title: 'Settings',
       items: [
         {
-          icon: '🔔',
+          icon: 'notifications-outline',
           title: 'Notifications',
           subtitle: 'Reminders and alerts',
           onPress: () => navigation.navigate('NotificationSettings'),
           showArrow: true,
         },
         {
-          icon: '🎨',
+          icon: 'color-palette-outline',
           title: 'Appearance',
           subtitle: 'Theme and display',
           onPress: () => navigation.navigate('AppearanceSettings'),
@@ -104,7 +105,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
       title: 'Subscription',
       items: [
         {
-          icon: '💳',
+          icon: 'card-outline',
           title: 'Subscription',
           subtitle: subscription?.plan === 'free' ? 'Free Plan' : `${subscription?.plan}`,
           onPress: () => navigation.navigate('Subscription'),
@@ -116,25 +117,25 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
       title: 'About',
       items: [
         {
-          icon: '⭐',
+          icon: 'star-outline',
           title: 'Rate App',
           onPress: handleRateApp,
           showArrow: true,
         },
         {
-          icon: '📄',
+          icon: 'document-text-outline',
           title: 'Terms of Service',
           onPress: () => navigation.navigate('TermsOfService'),
           showArrow: true,
         },
         {
-          icon: '❓',
+          icon: 'help-circle-outline',
           title: 'Help & Support',
           onPress: () => navigation.navigate('HelpSupport'),
           showArrow: true,
         },
         {
-          icon: 'ℹ️',
+          icon: 'information-circle-outline',
           title: 'About App',
           onPress: () => navigation.navigate('About'),
           showArrow: true,
@@ -145,7 +146,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
       title: '',
       items: [
         {
-          icon: '🚪',
+          icon: 'log-out-outline',
           title: 'Sign Out',
           onPress: handleSignOut,
           danger: true,
@@ -183,26 +184,30 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
           </View>
 
           {/* Stats */}
-          <View style={styles.statsContainer}>
+          <View style={[styles.statsContainer, { borderTopColor: theme.colors.border }]}>
             <View style={styles.statItem}>
-              <Text style={styles.statIcon}>🔥</Text>
+              <View style={[styles.statIconContainer, { backgroundColor: theme.colors.primary + '15' }]}>
+                <Ionicons name="flame" size={22} color={theme.colors.primary} />
+              </View>
               <Text style={[styles.statValue, { color: theme.colors.text }]}>
                 {currentStreak}
               </Text>
               <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>
-                Current
+                Current Streak
               </Text>
             </View>
             <View
               style={[styles.statDivider, { backgroundColor: theme.colors.border }]}
             />
             <View style={styles.statItem}>
-              <Text style={styles.statIcon}>🏆</Text>
+              <View style={[styles.statIconContainer, { backgroundColor: theme.colors.gold + '20' }]}>
+                <Ionicons name="trophy" size={22} color={theme.colors.gold} />
+              </View>
               <Text style={[styles.statValue, { color: theme.colors.text }]}>
                 {bestStreak}
               </Text>
               <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>
-                Best
+                Best Streak
               </Text>
             </View>
           </View>
@@ -229,7 +234,16 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
                     },
                   ]}
                 >
-                  <Text style={styles.menuIcon}>{item.icon}</Text>
+                  <View style={[
+                    styles.menuIconContainer, 
+                    { backgroundColor: item.danger ? theme.colors.error + '15' : theme.colors.backgroundSecondary }
+                  ]}>
+                    <Ionicons 
+                      name={item.icon} 
+                      size={20} 
+                      color={item.danger ? theme.colors.error : theme.colors.primary} 
+                    />
+                  </View>
                   <View style={styles.menuContent}>
                     <Text
                       style={[
@@ -246,9 +260,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
                     )}
                   </View>
                   {item.showArrow && (
-                    <Text style={[styles.menuArrow, { color: theme.colors.textTertiary }]}>
-                      ›
-                    </Text>
+                    <Ionicons name="chevron-forward" size={20} color={theme.colors.textTertiary} />
                   )}
                 </TouchableOpacity>
               ))}
@@ -305,37 +317,41 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: Spacing.lg,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(0,0,0,0.1)',
   },
   statItem: {
     alignItems: 'center',
     flex: 1,
   },
-  statIcon: {
-    fontSize: 24,
-    marginBottom: Spacing.xs,
+  statIconContainer: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: Spacing.sm,
   },
   statValue: {
     fontSize: Typography.fontSizes.xl,
     fontWeight: Typography.fontWeights.bold,
   },
   statLabel: {
-    fontSize: Typography.fontSizes.sm,
+    fontSize: Typography.fontSizes.xs,
     marginTop: 2,
+    fontWeight: Typography.fontWeights.medium,
   },
   statDivider: {
     width: 1,
-    height: 50,
+    height: 60,
     marginHorizontal: Spacing.xl,
   },
   section: {
     marginBottom: Spacing.lg,
   },
   sectionTitle: {
-    fontSize: Typography.fontSizes.sm,
-    fontWeight: Typography.fontWeights.medium,
+    fontSize: Typography.fontSizes.xs,
+    fontWeight: Typography.fontWeights.semibold,
     textTransform: 'uppercase',
-    letterSpacing: 1,
+    letterSpacing: 1.2,
     marginBottom: Spacing.sm,
     paddingLeft: Spacing.sm,
   },
@@ -346,8 +362,12 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.base,
   },
-  menuIcon: {
-    fontSize: 20,
+  menuIconContainer: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
     marginRight: Spacing.md,
   },
   menuContent: {
@@ -361,14 +381,9 @@ const styles = StyleSheet.create({
     fontSize: Typography.fontSizes.sm,
     marginTop: 2,
   },
-  menuArrow: {
-    fontSize: 24,
-    fontWeight: Typography.fontWeights.medium,
-  },
   versionText: {
     fontSize: Typography.fontSizes.sm,
     textAlign: 'center',
     marginTop: Spacing.lg,
   },
 });
-

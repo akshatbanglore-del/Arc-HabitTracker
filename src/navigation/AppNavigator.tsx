@@ -3,6 +3,7 @@ import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Text, View, ActivityIndicator, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAuthStore, useNetworkStore } from '../store';
 import { OfflineBanner } from '../components/common';
@@ -60,16 +61,22 @@ const MainTabs: React.FC = () => {
         tabBarStyle: {
           backgroundColor: theme.colors.tabBarBackground,
           borderTopColor: theme.colors.tabBarBorder,
-          borderTopWidth: 1,
-          paddingTop: 8,
-          paddingBottom: 8,
-          height: 60,
+          borderTopWidth: 0.5,
+          paddingTop: 6,
+          paddingBottom: 10,
+          height: 65,
+          elevation: 8,
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: -4 },
+          shadowOpacity: 0.1,
+          shadowRadius: 8,
         },
-        tabBarActiveTintColor: theme.colors.tabBarActive,
+        tabBarActiveTintColor: theme.colors.primary,
         tabBarInactiveTintColor: theme.colors.tabBarInactive,
         tabBarLabelStyle: {
           fontSize: 11,
-          fontWeight: '500',
+          fontWeight: '600',
+          marginTop: 2,
         },
       }}
     >
@@ -78,8 +85,12 @@ const MainTabs: React.FC = () => {
         component={HomeScreen}
         options={{
           tabBarLabel: 'Home',
-          tabBarIcon: ({ color }) => (
-            <Text style={{ fontSize: 22 }}>🏠</Text>
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons 
+              name={focused ? 'home' : 'home-outline'} 
+              size={24} 
+              color={color} 
+            />
           ),
         }}
       />
@@ -88,8 +99,12 @@ const MainTabs: React.FC = () => {
         component={HabitsScreen}
         options={{
           tabBarLabel: 'Habits',
-          tabBarIcon: ({ color }) => (
-            <Text style={{ fontSize: 22 }}>✅</Text>
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons 
+              name={focused ? 'checkbox' : 'checkbox-outline'} 
+              size={24} 
+              color={color} 
+            />
           ),
         }}
       />
@@ -98,8 +113,12 @@ const MainTabs: React.FC = () => {
         component={CommunityScreen}
         options={{
           tabBarLabel: 'Community',
-          tabBarIcon: ({ color }) => (
-            <Text style={{ fontSize: 22 }}>💬</Text>
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons 
+              name={focused ? 'people' : 'people-outline'} 
+              size={24} 
+              color={color} 
+            />
           ),
         }}
       />
@@ -108,8 +127,12 @@ const MainTabs: React.FC = () => {
         component={LeaderboardScreen}
         options={{
           tabBarLabel: 'Rank',
-          tabBarIcon: ({ color }) => (
-            <Text style={{ fontSize: 22 }}>🏆</Text>
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons 
+              name={focused ? 'trophy' : 'trophy-outline'} 
+              size={24} 
+              color={color} 
+            />
           ),
         }}
       />
@@ -118,8 +141,12 @@ const MainTabs: React.FC = () => {
         component={ProfileScreen}
         options={{
           tabBarLabel: 'Profile',
-          tabBarIcon: ({ color }) => (
-            <Text style={{ fontSize: 22 }}>👤</Text>
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons 
+              name={focused ? 'person-circle' : 'person-circle-outline'} 
+              size={24} 
+              color={color} 
+            />
           ),
         }}
       />
@@ -133,9 +160,14 @@ const LoadingScreen: React.FC = () => {
 
   return (
     <View style={[styles.loadingContainer, { backgroundColor: theme.colors.background }]}>
-      <Text style={styles.loadingLogo}>🎯</Text>
+      <View style={[styles.logoContainer, { backgroundColor: theme.colors.primary }]}>
+        <Ionicons name="trending-up" size={40} color="#FFFFFF" />
+      </View>
       <Text style={[styles.loadingTitle, { color: theme.colors.text }]}>Arc</Text>
-      <ActivityIndicator size="large" color={theme.colors.primary} style={{ marginTop: 24 }} />
+      <Text style={[styles.loadingSubtitle, { color: theme.colors.textSecondary }]}>
+        Build Better Habits
+      </Text>
+      <ActivityIndicator size="large" color={theme.colors.primary} style={{ marginTop: 32 }} />
     </View>
   );
 };
@@ -247,14 +279,29 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  loadingLogo: {
-    fontSize: 64,
-    marginBottom: 16,
+  logoContainer: {
+    width: 80,
+    height: 80,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 12,
+    elevation: 8,
   },
   loadingTitle: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    letterSpacing: 2,
+    fontSize: 36,
+    fontWeight: '700',
+    letterSpacing: 4,
+  },
+  loadingSubtitle: {
+    fontSize: 14,
+    fontWeight: '500',
+    letterSpacing: 1,
+    marginTop: 8,
   },
 });
 

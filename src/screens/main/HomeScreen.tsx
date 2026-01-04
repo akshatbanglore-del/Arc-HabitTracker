@@ -11,6 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { CompositeNavigationProp } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { Ionicons } from '@expo/vector-icons';
 import { format, startOfMonth, endOfMonth } from 'date-fns';
 import { useTheme } from '../../contexts/ThemeContext';
 import { Card, ProgressRing, Button } from '../../components/common';
@@ -110,8 +111,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
               {format(new Date(), 'EEEE, MMMM d')}
             </Text>
           </View>
-          <View style={styles.streakContainer}>
-            <Text style={styles.streakIcon}>🔥</Text>
+          <View style={[styles.streakContainer, { backgroundColor: theme.colors.primary + '15' }]}>
+            <Ionicons name="flame" size={20} color={theme.colors.primary} />
             <Text style={[styles.streakCount, { color: theme.colors.primary }]}>
               {currentStreak}
             </Text>
@@ -126,9 +127,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
               { backgroundColor: theme.colors.primaryGlow },
             ]}
           >
-            <Text style={[styles.trialText, { color: theme.colors.primary }]}>
-              🎉 You're on a 3-day free trial
-            </Text>
+            <View style={styles.trialContent}>
+              <Ionicons name="gift-outline" size={20} color={theme.colors.primary} />
+              <Text style={[styles.trialText, { color: theme.colors.primary }]}>
+                You're on a 3-day free trial
+              </Text>
+            </View>
           </Card>
         )}
 
@@ -193,15 +197,20 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
           {activeHabits.length === 0 ? (
             <Card style={{ marginTop: Spacing.md }}>
               <View style={styles.emptyState}>
-                <Text style={styles.emptyIcon}>📝</Text>
+                <View style={[styles.emptyIconContainer, { backgroundColor: theme.colors.primary + '15' }]}>
+                  <Ionicons name="add-circle-outline" size={40} color={theme.colors.primary} />
+                </View>
+                <Text style={[styles.emptyTitle, { color: theme.colors.text }]}>
+                  Start Your Journey
+                </Text>
                 <Text style={[styles.emptyText, { color: theme.colors.textSecondary }]}>
-                  No habits yet. Add your first habit to get started!
+                  Add your first habit to begin tracking your progress
                 </Text>
                 <Button
                   title="Add Habit"
                   onPress={() => navigation.navigate('AddHabit')}
                   size="small"
-                  style={{ marginTop: Spacing.md }}
+                  style={{ marginTop: Spacing.lg }}
                   disabled={isTrialExpired}
                 />
               </View>
@@ -241,7 +250,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
                         ]}
                       >
                         {isCompleted && (
-                          <Text style={styles.checkmark}>✓</Text>
+                          <Ionicons name="checkmark" size={16} color="#FFFFFF" />
                         )}
                       </View>
                       <View style={styles.habitInfo}>
@@ -281,14 +290,23 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
             { backgroundColor: theme.colors.backgroundSecondary },
           ]}
         >
-          <Text style={[styles.motivationTitle, { color: theme.colors.text }]}>
-            {dailyProgress.percentage === 100
-              ? "🎉 Amazing! You're all done for today!"
-              : `Keep going! You're ${dailyProgress.percentage}% done today.`}
-          </Text>
-          <Text style={[styles.motivationSubtitle, { color: theme.colors.textSecondary }]}>
-            Small steps lead to big changes.
-          </Text>
+          <View style={styles.motivationContent}>
+            <Ionicons 
+              name={dailyProgress.percentage === 100 ? "star" : "rocket-outline"} 
+              size={24} 
+              color={theme.colors.primary} 
+            />
+            <View style={styles.motivationText}>
+              <Text style={[styles.motivationTitle, { color: theme.colors.text }]}>
+                {dailyProgress.percentage === 100
+                  ? "Amazing! You're all done for today!"
+                  : `Keep going! You're ${dailyProgress.percentage}% done today.`}
+              </Text>
+              <Text style={[styles.motivationSubtitle, { color: theme.colors.textSecondary }]}>
+                Small steps lead to big changes.
+              </Text>
+            </View>
+          </View>
         </Card>
       </ScrollView>
     </SafeAreaView>
@@ -323,11 +341,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
-    borderRadius: BorderRadius.full,
-  },
-  streakIcon: {
-    fontSize: 20,
-    marginRight: Spacing.xs,
+    borderRadius: BorderRadius.lg,
+    gap: 6,
   },
   streakCount: {
     fontSize: Typography.fontSizes.xl,
@@ -337,10 +352,15 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xl,
     padding: Spacing.md,
   },
+  trialContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
   trialText: {
     fontSize: Typography.fontSizes.sm,
-    fontWeight: Typography.fontWeights.medium,
-    textAlign: 'center',
+    fontWeight: Typography.fontWeights.semibold,
   },
   progressSection: {
     alignItems: 'center',
@@ -379,18 +399,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   checkbox: {
-    width: 24,
-    height: 24,
-    borderRadius: BorderRadius.sm,
+    width: 26,
+    height: 26,
+    borderRadius: 8,
     borderWidth: 2,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: Spacing.md,
-  },
-  checkmark: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: Typography.fontWeights.bold,
   },
   habitInfo: {
     flex: 1,
@@ -409,29 +424,44 @@ const styles = StyleSheet.create({
   },
   emptyState: {
     alignItems: 'center',
-    paddingVertical: Spacing.xl,
+    paddingVertical: Spacing['2xl'],
   },
-  emptyIcon: {
-    fontSize: 48,
-    marginBottom: Spacing.md,
+  emptyIconContainer: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: Spacing.lg,
+  },
+  emptyTitle: {
+    fontSize: Typography.fontSizes.lg,
+    fontWeight: Typography.fontWeights.semibold,
+    marginBottom: Spacing.xs,
   },
   emptyText: {
-    fontSize: Typography.fontSizes.base,
+    fontSize: Typography.fontSizes.sm,
     textAlign: 'center',
+    paddingHorizontal: Spacing.xl,
   },
   motivationCard: {
+    paddingVertical: Spacing.lg,
+  },
+  motivationContent: {
+    flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: Spacing.xl,
+    gap: Spacing.md,
+  },
+  motivationText: {
+    flex: 1,
   },
   motivationTitle: {
     fontSize: Typography.fontSizes.base,
     fontWeight: Typography.fontWeights.semibold,
-    textAlign: 'center',
-    marginBottom: Spacing.xs,
+    marginBottom: 2,
   },
   motivationSubtitle: {
     fontSize: Typography.fontSizes.sm,
-    textAlign: 'center',
   },
 });
 
