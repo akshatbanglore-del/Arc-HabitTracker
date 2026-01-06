@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -6,20 +6,36 @@ import {
   TouchableOpacity,
   ScrollView,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RouteProp } from '@react-navigation/native';
+import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../contexts/ThemeContext';
 import { Card, Button } from '../../components/common';
 import { useAuthStore, useHabitStore } from '../../store';
 import { PREDEFINED_HABITS, getCategoryInfo } from '../../constants/categories';
 import { Spacing, Typography, BorderRadius } from '../../constants/theme';
-import { RootStackParamList, PredefinedHabit } from '../../types';
+import { RootStackParamList, PredefinedHabit, HabitCategory } from '../../types';
 
 type SelectPredefinedHabitScreenProps = {
   navigation: NativeStackNavigationProp<RootStackParamList, 'SelectPredefinedHabit'>;
   route: RouteProp<RootStackParamList, 'SelectPredefinedHabit'>;
+};
+
+// Map category to icon
+const getCategoryIcon = (category: HabitCategory): keyof typeof Ionicons.glyphMap => {
+  const iconMap: Record<HabitCategory, keyof typeof Ionicons.glyphMap> = {
+    health: 'heart-outline',
+    fitness: 'fitness-outline',
+    productivity: 'rocket-outline',
+    wellness: 'leaf-outline',
+    learning: 'book-outline',
+    mindfulness: 'flower-outline',
+    lifestyle: 'star-outline',
+  };
+  return iconMap[category] || 'ellipse-outline';
 };
 
 export const SelectPredefinedHabitScreen: React.FC<SelectPredefinedHabitScreenProps> = ({
@@ -31,11 +47,15 @@ export const SelectPredefinedHabitScreen: React.FC<SelectPredefinedHabitScreenPr
   const { createHabit, habits } = useHabitStore();
   const { category } = route.params;
   
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadingHabitIndex, setLoadingHabitIndex] = useState<number | null>(null);
+  
   const categoryInfo = getCategoryInfo(category);
+  const categoryIcon = getCategoryIcon(category);
   const predefinedHabits = PREDEFINED_HABITS[category];
 
-  const handleSelectHabit = async (habit: PredefinedHabit) => {
-    if (!user) return;
+  const handleSelectHabit = async (habit: PredefinedHabit, index: number) => {
+    if (!user || isLoading) return;
 
     // Check if habit already exists
     const existingHabit = habits.find(
@@ -47,6 +67,9 @@ export const SelectPredefinedHabitScreen: React.FC<SelectPredefinedHabitScreenPr
       return;
     }
 
+    setIsLoading(true);
+    setLoadingHabitIndex(index);
+
     const result = await createHabit({
       user_id: user.id,
       name: habit.name,
@@ -55,6 +78,9 @@ export const SelectPredefinedHabitScreen: React.FC<SelectPredefinedHabitScreenPr
       is_custom: false,
       is_active: true,
     });
+
+    setIsLoading(false);
+    setLoadingHabitIndex(null);
 
     if (result.success) {
       navigation.popToTop();
@@ -78,10 +104,12 @@ export const SelectPredefinedHabitScreen: React.FC<SelectPredefinedHabitScreenPr
           onPress={() => navigation.goBack()}
           style={styles.backButton}
         >
-          <Text style={[styles.backIcon, { color: theme.colors.text }]}>←</Text>
+          <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
-          <Text style={styles.categoryIcon}>{categoryInfo.icon}</Text>
+          <View style={[styles.categoryIconContainer, { backgroundColor: categoryInfo.color + '20' }]}>
+            <Ionicons name={categoryIcon} size={20} color={categoryInfo.color} />
+          </View>
           <Text style={[styles.title, { color: theme.colors.text }]}>
             {categoryInfo.name}
           </Text>
@@ -101,9 +129,10 @@ export const SelectPredefinedHabitScreen: React.FC<SelectPredefinedHabitScreenPr
         {predefinedHabits.map((habit, index) => (
           <TouchableOpacity
             key={index}
-            onPress={() => handleSelectHabit(habit)}
+            onPress={() => handleSelectHabit(habit, index)}
+            disabled={isLoading}
           >
-            <Card style={styles.habitCard}>
+            <Card style={[styles.habitCard, isLoading && loadingHabitIndex !== index && { opacity: 0.5 }]}>
               <View style={styles.habitContent}>
                 <View
                   style={[
@@ -122,9 +151,13 @@ export const SelectPredefinedHabitScreen: React.FC<SelectPredefinedHabitScreenPr
                     {habit.description}
                   </Text>
                 </View>
-                <Text style={[styles.addIcon, { color: theme.colors.primary }]}>
-                  +
-                </Text>
+                {loadingHabitIndex === index ? (
+                  <ActivityIndicator size="small" color={theme.colors.primary} />
+                ) : (
+                  <View style={[styles.addButton, { backgroundColor: theme.colors.primary + '15' }]}>
+                    <Ionicons name="add" size={20} color={theme.colors.primary} />
+                  </View>
+                )}
               </View>
             </Card>
           </TouchableOpacity>
@@ -145,6 +178,7 @@ export const SelectPredefinedHabitScreen: React.FC<SelectPredefinedHabitScreenPr
             onPress={handleCreateCustom}
             variant="outline"
             fullWidth
+            disabled={isLoading}
           />
         </View>
       </ScrollView>
@@ -167,15 +201,16 @@ const styles = StyleSheet.create({
     padding: Spacing.sm,
     marginLeft: -Spacing.sm,
   },
-  backIcon: {
-    fontSize: 28,
-  },
   headerCenter: {
     flexDirection: 'row',
     alignItems: 'center',
   },
-  categoryIcon: {
-    fontSize: 24,
+  categoryIconContainer: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
     marginRight: Spacing.sm,
   },
   title: {
@@ -219,9 +254,12 @@ const styles = StyleSheet.create({
     fontSize: Typography.fontSizes.sm,
     lineHeight: 18,
   },
-  addIcon: {
-    fontSize: 24,
-    fontWeight: Typography.fontWeights.medium,
+  addButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
     marginLeft: Spacing.md,
   },
   customSection: {
@@ -241,4 +279,3 @@ const styles = StyleSheet.create({
     fontSize: Typography.fontSizes.sm,
   },
 });
-

@@ -12,6 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RouteProp } from '@react-navigation/native';
+import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../contexts/ThemeContext';
 import { Input, Button, CategoryBadge } from '../../components/common';
 import { useAuthStore, useHabitStore } from '../../store';
@@ -94,8 +95,9 @@ export const CreateCustomHabitScreen: React.FC<CreateCustomHabitScreenProps> = (
         <TouchableOpacity
           onPress={() => navigation.goBack()}
           style={styles.backButton}
+          disabled={isSubmitting}
         >
-          <Text style={[styles.backIcon, { color: theme.colors.text }]}>←</Text>
+          <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
         </TouchableOpacity>
         <Text style={[styles.title, { color: theme.colors.text }]}>
           Custom Habit
@@ -150,9 +152,12 @@ export const CreateCustomHabitScreen: React.FC<CreateCustomHabitScreenProps> = (
               { backgroundColor: theme.colors.backgroundSecondary },
             ]}
           >
-            <Text style={[styles.tipsTitle, { color: theme.colors.text }]}>
-              💡 Tips for creating effective habits
-            </Text>
+            <View style={styles.tipsHeader}>
+              <Ionicons name="bulb-outline" size={18} color={theme.colors.primary} />
+              <Text style={[styles.tipsTitle, { color: theme.colors.text }]}>
+                Tips for effective habits
+              </Text>
+            </View>
             <Text style={[styles.tipItem, { color: theme.colors.textSecondary }]}>
               • Be specific and measurable
             </Text>
@@ -194,9 +199,6 @@ const styles = StyleSheet.create({
     padding: Spacing.sm,
     marginLeft: -Spacing.sm,
   },
-  backIcon: {
-    fontSize: 28,
-  },
   title: {
     fontSize: Typography.fontSizes.xl,
     fontWeight: Typography.fontWeights.bold,
@@ -227,10 +229,15 @@ const styles = StyleSheet.create({
     padding: Spacing.base,
     borderRadius: 12,
   },
+  tipsHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: Spacing.sm,
+  },
   tipsTitle: {
     fontSize: Typography.fontSizes.base,
     fontWeight: Typography.fontWeights.semibold,
-    marginBottom: Spacing.sm,
   },
   tipItem: {
     fontSize: Typography.fontSizes.sm,

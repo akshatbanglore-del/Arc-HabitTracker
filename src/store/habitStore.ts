@@ -506,10 +506,17 @@ export const useHabitStore = create<HabitState>()(
               filter: `user_id=eq.${userId}`,
             },
             (payload) => {
+              const { habits } = get();
+              
               if (payload.eventType === 'INSERT') {
-                set(state => ({
-                  habits: [...state.habits, payload.new as Habit],
-                }));
+                const newHabit = payload.new as Habit;
+                // Check if habit already exists (from optimistic update)
+                const exists = habits.some(h => h.id === newHabit.id);
+                if (!exists) {
+                  set(state => ({
+                    habits: [...state.habits, newHabit],
+                  }));
+                }
               } else if (payload.eventType === 'UPDATE') {
                 set(state => ({
                   habits: state.habits.map(h => 
@@ -537,10 +544,17 @@ export const useHabitStore = create<HabitState>()(
               filter: `user_id=eq.${userId}`,
             },
             (payload) => {
+              const { completions } = get();
+              
               if (payload.eventType === 'INSERT') {
-                set(state => ({
-                  completions: [...state.completions, payload.new as HabitCompletion],
-                }));
+                const newCompletion = payload.new as HabitCompletion;
+                // Check if completion already exists (from optimistic update)
+                const exists = completions.some(c => c.id === newCompletion.id);
+                if (!exists) {
+                  set(state => ({
+                    completions: [...state.completions, newCompletion],
+                  }));
+                }
               } else if (payload.eventType === 'DELETE') {
                 set(state => ({
                   completions: state.completions.filter(c => c.id !== (payload.old as HabitCompletion).id),
